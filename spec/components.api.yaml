@@ -561,10 +561,12 @@ components:
           type: boolean
         externalId:
           type: string
+          description: 'ID of the synced external component, when available.'
+        fromLogs:
+          $ref: 'settings.yaml#/components/schemas/PresentationHighlightProvisioningFromLogs'
       required:
         - showConfiguration
         - showStatus
-        - externalId
     LegacyComponentHighlights:
       properties:
         showLogs:

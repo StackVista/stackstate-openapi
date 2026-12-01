@@ -1317,7 +1317,40 @@ components:
           type: boolean
         showStatus:
           type: boolean
+        fromLogs:
+          $ref: '#/components/schemas/PresentationHighlightProvisioningFromLogs'
       description: 'Provisioning section of a component in the highlight presentation. The `topologySourceSelector` field is used to identify the external component with provisioning details for this component.'
+
+    PresentationHighlightProvisioningFromLogs:
+      x-stability: internal
+      type: object
+      properties:
+        query:
+          type: string
+          description: 'Logs query selector for the component records. In settings, the selector can contain ${...} component placeholders. The API response contains the resolved selector.'
+        lookback:
+          type: string
+          description: 'Duration before the topology time in which to search for the newest record, such as 4h.'
+        configuration:
+          $ref: '#/components/schemas/PresentationBodySelection'
+        status:
+          $ref: '#/components/schemas/PresentationBodySelection'
+      required:
+        - query
+        - lookback
+
+    PresentationBodySelection:
+      x-stability: internal
+      type: object
+      properties:
+        path:
+          type: string
+          description: 'Dot-separated path into the JSON body. An empty path selects the entire body.'
+        exclude:
+          type: array
+          items:
+            type: string
+          description: 'Dot-separated paths removed from the selection.'
 
     PresentationHighlightEvents:
       x-stability: stable
