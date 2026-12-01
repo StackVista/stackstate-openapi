@@ -283,6 +283,9 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/OtelVariableMapping"
+              iterateOver:
+                $ref: "#/components/schemas/OtelAnyExpression"
+                description: Evaluate relation outputs once per list item, exposed as item. Omit for single-output mappings.
               expireAfter:
                 type: integer
                 format: int64
@@ -382,6 +385,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OtelVariableMapping"
+        iterateOver:
+          $ref: "#/components/schemas/OtelAnyExpression"
+          description: Evaluate relation outputs once per list item, exposed as item. Omit for single-output mappings.
         expireAfter:
           type: integer
           format: int64

@@ -1229,6 +1229,9 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/OtelVariableMapping"
+            iterateOver:
+              $ref: "#/components/schemas/OtelAnyExpression"
+              description: Optional collection expression. Evaluate relation outputs for each item in the resulting list.
             expireAfterMs:
               type: integer
               format: int64
