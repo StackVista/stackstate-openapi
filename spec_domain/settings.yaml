@@ -1529,6 +1529,7 @@ components:
         _type:
           type: string
           x-go-name: Discriminator
+          x-go-type-name: PieChartDiscriminator
           enum: ["PieChart"]
         unit:
           type: string
