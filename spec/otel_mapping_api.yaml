@@ -249,6 +249,12 @@ components:
                 type: array
                 items:
                   $ref: "#/components/schemas/OtelVariableMapping"
+              iterateOver:
+                $ref: "#/components/schemas/OtelAnyExpression"
+                description: Optional list expression. Evaluate outputs once per item.
+              setId:
+                $ref: "#/components/schemas/OtelStringExpression"
+                description: Optional set identity evaluated once per record, without item. With this field, use REPLACE for complete membership or DELETE to clear the set.
               expireAfter:
                 type: integer
                 format: int64
@@ -286,6 +292,9 @@ components:
               iterateOver:
                 $ref: "#/components/schemas/OtelAnyExpression"
                 description: Evaluate relation outputs once per list item, exposed as item. Omit for single-output mappings.
+              setId:
+                $ref: "#/components/schemas/OtelStringExpression"
+                description: Optional set identity evaluated once per record, without item. With this field, use REPLACE for complete membership or DELETE to clear the set.
               expireAfter:
                 type: integer
                 format: int64
@@ -339,6 +348,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OtelVariableMapping"
+        iterateOver:
+          $ref: "#/components/schemas/OtelAnyExpression"
+          description: Optional list expression. Evaluate outputs once per item.
+        setId:
+          $ref: "#/components/schemas/OtelStringExpression"
+          description: Optional set identity evaluated once per record, without item. With this field, use REPLACE for complete membership or DELETE to clear the set.
         expireAfter:
           type: integer
           format: int64
@@ -388,6 +403,9 @@ components:
         iterateOver:
           $ref: "#/components/schemas/OtelAnyExpression"
           description: Evaluate relation outputs once per list item, exposed as item. Omit for single-output mappings.
+        setId:
+          $ref: "#/components/schemas/OtelStringExpression"
+          description: Optional set identity evaluated once per record, without item. With this field, use REPLACE for complete membership or DELETE to clear the set.
         expireAfter:
           type: integer
           format: int64
@@ -656,8 +674,8 @@ components:
         action:
           $ref: "#/components/schemas/OtelStringExpression"
           description: |-
-            A CEL expression that must evaluate to one of the valid OtelInputConditionAction values: `CREATE`, `CONTINUE`, or `DELETE`.
-            The `DELETE` action is only valid at the log level.
+            A CEL expression that must evaluate to one of the valid OtelInputConditionAction values: `CREATE`, `CONTINUE`, `DELETE`, or `REPLACE`.
+            With setId, REPLACE supplies complete membership and DELETE clears the set without evaluating outputs. Without setId, DELETE removes individual elements.
             Can be a simple literal (e.g. `'CREATE'`) or a CEL expression
             (e.g. `(log.body['type'] == 'ADDED') ? 'CREATE' : (log.body['type'] == 'DELETED' ? 'DELETE' : 'CONTINUE')`).
             If omitted, defaults to `CONTINUE`.
