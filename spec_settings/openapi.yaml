@@ -1398,6 +1398,24 @@ components:
         - source
         - target
 
+    OtelPropertyMapping:
+      x-stability: internal
+      type: object
+      description: Defines how a property should be mapped from an input source to an output target, optionally using a regex pattern.
+      properties:
+        source:
+          $ref: "#/components/schemas/OtelAnyExpression"
+          description: When a `pattern` is specified the expression must return a Map, when no `pattern` is specified the expression must return a string.
+        target:
+          type: string
+          description: Name of the target property key to which the value should be mapped.
+        pattern:
+          type: string
+          description: Optional regex pattern applied to the source value. Capturing groups can be referenced in the target (e.g., ${1}).
+      required:
+        - source
+        - target
+
     OtelComponentMappingFieldMapping:
       x-stability: internal
       type: object
@@ -1412,6 +1430,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OtelTagMapping"
+        properties:
+          type: array
+          description: >
+            Key/value pairs stored as component properties. Unlike tags, properties are not indexed and cannot be used to search for components.
+            Use them for derived values that are read by presentations and monitors, such as metric-like counts, selectors or per-component settings.
+          items:
+            $ref: "#/components/schemas/OtelPropertyMapping"
         configuration:
           $ref: "#/components/schemas/OtelAnyExpression"
           description: >
