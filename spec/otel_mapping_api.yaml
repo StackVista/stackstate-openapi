@@ -770,7 +770,10 @@ components:
       properties:
         source:
           $ref: "#/components/schemas/OtelAnyExpression"
-          description: When a `pattern` is specified the expression must return a Map, when no `pattern` is specified the expression must return a string.
+          description: >
+            When a `pattern` is specified the expression must return a Map, when no `pattern` is specified the expression must return a single value.
+            Values are stored as strings and converted the same way with or without a `pattern`: numbers and booleans become their text form,
+            lists are joined with spaces and maps are encoded as JSON.
         target:
           type: string
           description: Name of the target tag key to which the value should be mapped.
@@ -789,7 +792,10 @@ components:
       properties:
         source:
           $ref: "#/components/schemas/OtelAnyExpression"
-          description: When a `pattern` is specified the expression must return a Map, when no `pattern` is specified the expression must return a string.
+          description: >
+            When a `pattern` is specified the expression must return a Map, when no `pattern` is specified the expression must return a single value.
+            Values are stored as strings and converted the same way with or without a `pattern`: numbers and booleans become their text form,
+            lists are joined with spaces and maps are encoded as JSON.
         target:
           type: string
           description: Name of the target property key to which the value should be mapped.
