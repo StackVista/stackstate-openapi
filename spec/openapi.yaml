@@ -182,14 +182,25 @@ security:
   - ServiceBearer: []
 components:
   securitySchemes:
+    BrowserSession:
+      description: User login session established through the browser.
+      type: apiKey
+      in: cookie
+      name: AkkaHttpPac4jSession
+    CsrfToken:
+      description: CSRF token for the user login session.
+      type: apiKey
+      in: header
+      name: X-Sts-Token
     ApiToken:
       description: |
-        Authenticate with your personal API token in the `X-API-Key` HTTP header.
+        Authenticate with your personal API token in the `X-API-Token` HTTP header.
         
         To get your API token:
          * Login to the StackState user-interface
          * In the main-menu click on the `CLI` option
-         * Your API token is shown to you on this page.
+         * Confirm and select `Generate API token`, or `Regenerate API token` if you already have one. This replaces any existing personal token.
+         * Copy the token before closing the panel. It is shown only once.
       type: apiKey
       in: header
       name: X-API-Token
