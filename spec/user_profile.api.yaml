@@ -53,7 +53,7 @@ paths:
       tags:
         - apiToken
       summary: "Get current user's API tokens"
-      description: "Get all API token of the logged-in user."
+      description: "Get personal API token metadata for the logged-in user. Token values are empty. Use the browser CLI page to generate a new token."
       operationId: getCurrentUserApiTokens
       responses:
         "200":
@@ -64,6 +64,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserNotFoundError"
+        "500":
+          $ref: "generic_error_handling.xapi.yaml#/components/responses/genericErrorsResponse"
+    post:
+      x-stability: internal
+      tags:
+        - apiToken
+      summary: "Regenerate the current user's personal API token"
+      description: >-
+        Create a personal CLI API token and invalidate all existing personal API tokens
+        for the current user in one transaction. Requires a user login session and
+        the session's CSRF token. Returns the token value once. Later reads return
+        metadata only. The response must not be cached.
+      operationId: regenerateCurrentUserApiToken
+      security:
+        - BrowserSession: []
+          CsrfToken: []
+      responses:
+        "200":
+          description: New personal API token. Copy the value before leaving the page.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: The response uses no-store.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiToken"
+        "400":
+          description: User profile not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserNotFoundError"
+        "403":
+          description: A user login session, CSRF token and token permission are required.
         "500":
           $ref: "generic_error_handling.xapi.yaml#/components/responses/genericErrorsResponse"
 components:
@@ -189,6 +225,7 @@ components:
           type: string
         token:
           type: string
+          description: Returned only on generation. Empty in metadata responses.
       required:
         - name
         - token
