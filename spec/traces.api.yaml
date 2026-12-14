@@ -601,7 +601,12 @@ components:
           description: The id of the trace
         spans:
           type: array
-          description: All spans for the trace
+          description: |
+            Spans for the trace. In `/traces/query` responses, the first span is the
+            matching span selected by the requested sort order, or by descending
+            start time when no sort is specified. With no filters, all spans are
+            eligible for selection. The remaining spans provide authorized context
+            within the requested time interval and have no guaranteed order.
           items:
             $ref: "#/components/schemas/Span"
         resources:
