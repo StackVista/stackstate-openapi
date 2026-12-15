@@ -53,7 +53,7 @@ paths:
       tags:
         - apiToken
       summary: "Get current user's API tokens"
-      description: "Get personal API token metadata for the logged-in user. Token values are empty. Use the browser CLI page to generate a new token."
+      description: "Get personal API token metadata for the logged-in user. Token values are never returned. Use the browser CLI page to generate a new token."
       operationId: getCurrentUserApiTokens
       responses:
         "200":
@@ -111,13 +111,13 @@ components:
           schema:
             $ref: "#/components/schemas/UserProfile"
     apiTokens:
-      description: Api Token
+      description: Api Token metadata
       content:
         application/json:
           schema:
             type: array
             items:
-              $ref: "#/components/schemas/ApiToken"
+              $ref: "#/components/schemas/ApiTokenMetadata"
   schemas:
     UserNameMismatchError:
       type: object
@@ -208,6 +208,23 @@ components:
         - hideUnavailableMonitors
         - hideUnavailableMetrics
         - hideUnavailableConnections
+    ApiTokenMetadata:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        lastUpdateTimestamp:
+          type: integer
+          format: int64
+          readOnly: true
+        name:
+          type: string
+        description:
+          type: string
+      required:
+        - name
     ApiToken:
       type: object
       properties:
@@ -225,7 +242,7 @@ components:
           type: string
         token:
           type: string
-          description: Returned only on generation. Empty in metadata responses.
+          description: The token value. Returned only on generation.
       required:
         - name
         - token

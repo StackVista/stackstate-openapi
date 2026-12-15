@@ -83,12 +83,14 @@ paths:
 components:
   schemas:
     MetricBucketValue:
+      x-stability: internal
       type: object
       properties:
         value:
           type: number
           format: double
     MetricBucketValues:
+      x-stability: internal
       type: array
       items:
         $ref: "#/components/schemas/MetricBucketValue"
