@@ -14,6 +14,15 @@ paths:
       summary: Query logs
       description: Evaluates a log query over an input interval or at one evaluation time. The caller's log access applies; queries that access spans also apply the caller's span access.
       operationId: queryLogs
+      parameters:
+        - name: source
+          in: query
+          explode: false
+          required: false
+          description: Select hot storage (default) or the best-effort cold archive. Cold reads count archived occurrences and can contain gaps or replays; sources are never merged.
+          schema:
+            type: string
+            enum: [hot, cold]
       responses:
         "200":
           $ref: "#/components/responses/otelQueryResponse"
