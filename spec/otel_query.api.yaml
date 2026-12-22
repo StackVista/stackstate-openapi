@@ -4,6 +4,40 @@ info:
   title: Telemetry Query API
   version: "1.0.0"
 paths:
+  /logs/parse:
+    post:
+      x-stability: internal
+      tags:
+        - otelQuery
+      summary: Parse a draft log query
+      description: Checks log query syntax for the editor. This operation uses the query parser and its limits without validating fields or executing the query.
+      operationId: parseLogs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtelQueryDefinition" }
+      responses:
+        "200":
+          description: The parser's result, including diagnostics for an unparseable query.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryParseResponse" }
+              examples:
+                accepted:
+                  value: { diagnostics: [] }
+                incomplete:
+                  value:
+                    diagnostics:
+                      - category: syntax
+                        code: PARSE
+                        message: The query ends early.
+                        location: { start: 3, end: 3 }
+        "400":
+          description: Malformed request or unsupported query language version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidRequest" }
   /logs/query:
     post:
       x-stability: internal
@@ -137,6 +171,15 @@ components:
           default: "1"
           example: "1"
       required: [query]
+
+    OtelQueryParseResponse:
+      type: object
+      properties:
+        diagnostics:
+          type: array
+          description: Empty when the query parses successfully. Currently contains the first parser diagnostic otherwise. Its location may be a zero-width range at the end of an incomplete query, or absent for a parser limit.
+          items: { $ref: "#/components/schemas/OtelQueryDiagnostic" }
+      required: [diagnostics]
 
     OtelQueryResponseMetadata:
       type: object
