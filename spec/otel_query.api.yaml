@@ -34,7 +34,7 @@ paths:
                         message: The query ends early.
                         location: { start: 3, end: 3 }
         "400":
-          description: Malformed request or unsupported query language version.
+          description: The query language version is unsupported.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OtelQueryInvalidRequest" }
