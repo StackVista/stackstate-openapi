@@ -159,6 +159,7 @@ paths:
                     endTime: 1795428120000
                     count: 0
                     logSeverityBuckets: []
+                diagnostics: []
         "400":
           $ref: "#/components/responses/otelQueryBadRequest"
         "422":
@@ -221,11 +222,15 @@ components:
 
     OtelLogsHistogramResponse:
       type: object
-      required: [buckets]
+      required: [buckets, diagnostics]
       properties:
         buckets:
           type: array
           items: { $ref: "#/components/schemas/OtelLogsHistogramBucket" }
+        diagnostics:
+          description: Diagnostics reported while evaluating the query.
+          type: array
+          items: { $ref: "#/components/schemas/OtelQueryDiagnostic" }
 
     OtelLogsHistogramBucket:
       type: object
