@@ -53,6 +53,7 @@ paths:
         Runs the user log query over the selected interval with the caller's log access.
         The query's sort and limit decide which records belong to its result.
         Presentation sorting runs over that result before paging, using query order to break ties.
+        Missing sort values sort last.
         Without an explicit query sort, the base order is newest first.
         The first request establishes an ingestion cutoff for the scroll. Start without a token to refresh.
       operationId: exploreLogs
@@ -81,10 +82,10 @@ paths:
                       resource.attributes.service.name: { _type: OtelTextValue, value: checkout }
                 diagnostics: []
         "400":
-          description: Invalid request, invalid or mismatched page token, or request budget exceeded.
+          description: Invalid request, unavailable continuation, or request budget exceeded.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/OtelQueryBadRequest" }
+              schema: { $ref: "#/components/schemas/OtelLogsExploreBadRequest" }
         "422":
           description: Invalid query or presentation sort, or stored data that cannot be sorted reliably.
           content:
@@ -901,6 +902,31 @@ components:
         - readRows
         - readBytes
         - elapsedNanos
+
+    OtelLogsExploreBadRequest:
+      oneOf:
+        - $ref: "#/components/schemas/OtelQueryInvalidRequest"
+        - $ref: "#/components/schemas/OtelQueryIncompatibleInput"
+        - $ref: "#/components/schemas/OtelQueryBudgetExceeded"
+        - $ref: "#/components/schemas/OtelLogsInvalidPageToken"
+      discriminator:
+        propertyName: _type
+      required:
+        - _type
+
+    OtelLogsInvalidPageToken:
+      type: object
+      description: The token is invalid for this request or its page is no longer available. Retry the same request without pageToken to start again.
+      properties:
+        _type:
+          type: string
+          enum:
+            - OtelLogsInvalidPageToken
+        message:
+          type: string
+      required:
+        - _type
+        - message
 
     OtelQueryBadRequest:
       oneOf:
