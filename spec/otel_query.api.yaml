@@ -128,6 +128,47 @@ paths:
         "500":
           $ref: "#/components/responses/otelQueryError"
 
+  /logs/explore/histogram:
+    post:
+      x-stability: internal
+      tags:
+        - otelQuery
+      summary: Count matching logs by time and severity
+      description: >-
+        Counts authorized logs over the requested time range. An explicit query limit is
+        applied once across the range before bucketing, using the query's sort order or newest logs first.
+      operationId: exploreLogsHistogram
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtelLogsHistogramRequest" }
+      responses:
+        "200":
+          description: Consecutive buckets covering the requested range in ascending time order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelLogsHistogramResponse" }
+              example:
+                buckets:
+                  - startTime: 1795428000000
+                    endTime: 1795428060000
+                    count: 12
+                    logSeverityBuckets: [{ severity: info, count: 9 }, { severity: warn, count: 3 }]
+                  - startTime: 1795428060000
+                    endTime: 1795428120000
+                    count: 0
+                    logSeverityBuckets: []
+        "400":
+          $ref: "#/components/responses/otelQueryBadRequest"
+        "422":
+          description: The query could not be evaluated. Returns the first diagnostic.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidQuery" }
+        "500":
+          $ref: "#/components/responses/otelQueryError"
+
 components:
   requestBodies:
     otelQuery:
@@ -164,6 +205,51 @@ components:
           schema: { $ref: "#/components/schemas/OtelQueryError" }
 
   schemas:
+    OtelLogsHistogramRequest:
+      type: object
+      required: [query, timeRange]
+      properties:
+        query: { type: string }
+        languageVersion: { type: string }
+        timeRange: { $ref: "#/components/schemas/OtelQueryInterval" }
+        targetBucketCount:
+          description: Target number of time buckets. The server chooses a whole-millisecond width.
+          type: integer
+          minimum: 1
+          maximum: 120
+          default: 60
+
+    OtelLogsHistogramResponse:
+      type: object
+      required: [buckets]
+      properties:
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/OtelLogsHistogramBucket" }
+
+    OtelLogsHistogramBucket:
+      type: object
+      required: [startTime, endTime, count, logSeverityBuckets]
+      properties:
+        startTime: { $ref: "common.api.yaml#/components/schemas/Instant" }
+        endTime: { $ref: "common.api.yaml#/components/schemas/Instant" }
+        count: { type: integer, format: int64, minimum: 0 }
+        logSeverityBuckets:
+          description: Counts for severities present in this half-open time bucket.
+          type: array
+          items: { $ref: "#/components/schemas/OtelLogsHistogramSeverityBucket" }
+
+    OtelLogsHistogramSeverityBucket:
+      type: object
+      required: [severity, count]
+      properties:
+        severity: { $ref: "#/components/schemas/OtelLogsHistogramSeverity" }
+        count: { type: integer, format: int64, minimum: 1 }
+
+    OtelLogsHistogramSeverity:
+      type: string
+      enum: [trace, debug, info, warn, error, fatal, unspecified]
+
     OtelQueryDefinition:
       type: object
       properties:
