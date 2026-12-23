@@ -916,7 +916,7 @@ components:
 
     OtelLogsInvalidPageToken:
       type: object
-      description: The token is invalid for this request or its page is no longer available. Retry the same request without pageToken to start again.
+      description: The token is malformed or its page is no longer available. Retry the same request without pageToken to start again.
       properties:
         _type:
           type: string
