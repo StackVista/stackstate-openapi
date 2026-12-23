@@ -18,8 +18,12 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/OtelQueryDefinition" }
       responses:
-        "204":
+        "200":
           description: The query passed parsing and validation for the logs signal.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryParseResponse" }
+              example: { resultType: OtelQueryRecords }
         "400":
           description: Invalid request, for example an unsupported query language version.
           content:
@@ -172,6 +176,17 @@ components:
           default: "1"
           example: "1"
       required: [query]
+
+    OtelQueryParseResponse:
+      type: object
+      properties:
+        resultType: { $ref: "#/components/schemas/OtelQueryResultType" }
+      required: [resultType]
+
+    OtelQueryResultType:
+      type: string
+      description: The expected result _type on successful execution. User-defined log queries currently return OtelQueryRecords.
+      enum: [OtelQueryRecords, OtelQueryTable, OtelQuerySeriesFrame]
 
     OtelQueryResponseMetadata:
       type: object
