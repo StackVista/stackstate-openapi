@@ -144,6 +144,7 @@ paths:
   /traces/spans/fields/{field}/values: { $ref: "traces.api.yaml#/paths/%2Ftraces%2Fspans%2Ffields%2F%7Bfield%7D%2Fvalues" }
   /traces/components: { $ref: "traces.api.yaml#/paths/%2Ftraces%2Fcomponents" }
   /logs/samples: { $ref: "otel_query.api.yaml#/paths/%2Flogs%2Fsamples" }
+  /logs/explore: { $ref: "otel_query.api.yaml#/paths/%2Flogs%2Fexplore" }
   /logs/parse: { $ref: "otel_query.api.yaml#/paths/%2Flogs%2Fparse" }
   /logs/query: { $ref: "otel_query.api.yaml#/paths/%2Flogs%2Fquery" }
   /logs/query_range: { $ref: "otel_query.api.yaml#/paths/%2Flogs%2Fquery_range" }

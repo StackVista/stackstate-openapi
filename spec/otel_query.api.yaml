@@ -43,6 +43,56 @@ paths:
                       code: FIELD
                       message: "Unknown field: log.affinity"
                       location: { start: 0, end: 12 }
+  /logs/explore:
+    post:
+      x-stability: internal
+      tags:
+        - otelQuery
+      summary: Load a page of log records for the explorer
+      description: >-
+        Runs the user log query over the selected interval with the caller's log access.
+        The query's sort and limit decide which records belong to its result.
+        Presentation sorting runs over that result before paging, using query order to break ties.
+        Without an explicit query sort, the base order is newest first.
+        The first request establishes an ingestion cutoff for the scroll. Start without a token to refresh.
+      operationId: exploreLogs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtelLogsExploreRequest" }
+            example:
+              query: 'log.severity = error'
+              timeRange: { _type: OtelQueryInterval, start: 1795428000000, end: 1795428300000 }
+              sortBy: [{ field: log.time, direction: desc }]
+              pageSize: 2
+      responses:
+        "200":
+          description: A page of matching log records.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelLogsExploreResponse" }
+              example:
+                records:
+                  - fields:
+                      log.body: { _type: OtelTextValue, value: checkout failed }
+                      log.severity: { _type: OtelTextValue, value: error }
+                      log.attributes.retry: { _type: OtelInt64Value, value: "2" }
+                      resource.attributes.service.name: { _type: OtelTextValue, value: checkout }
+                diagnostics: []
+        "400":
+          description: Invalid request, invalid or mismatched page token, or request budget exceeded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryBadRequest" }
+        "422":
+          description: Invalid query or presentation sort, or stored data that cannot be sorted reliably.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidQuery" }
+        "500":
+          $ref: "#/components/responses/otelQueryError"
+
   /logs/query:
     post:
       x-stability: internal
@@ -176,6 +226,65 @@ components:
           default: "1"
           example: "1"
       required: [query]
+
+    OtelLogsExploreRequest:
+      allOf:
+        - $ref: "#/components/schemas/OtelQueryDefinition"
+        - type: object
+          properties:
+            timeRange: { $ref: "#/components/schemas/OtelQueryInterval" }
+            sortBy:
+              type: array
+              maxItems: 16
+              description: Ordered table sort fields. Omit or pass an empty array to use query order.
+              items: { $ref: "#/components/schemas/OtelLogsExploreSort" }
+            pageSize:
+              type: integer
+              format: int32
+              minimum: 1
+              maximum: 500
+              default: 100
+            pageToken:
+              type: string
+              maxLength: 512
+              description: Opaque nextPageToken from a previous response. Keep all other request parameters the same. Omit to start a new result.
+          required: [timeRange]
+
+    OtelLogsExploreSort:
+      type: object
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Field name as returned in the record, for example log.time or log.attributes.region.
+        direction:
+          type: string
+          enum: [asc, desc]
+      required: [field, direction]
+
+    OtelLogsExploreResponse:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/OtelLogsExploreRecord" }
+        nextPageToken:
+          type: string
+          description: Send this token as pageToken to fetch the next page. Omitted after the last page.
+        diagnostics:
+          type: array
+          items: { $ref: "#/components/schemas/OtelQueryDiagnostic" }
+      required: [records, diagnostics]
+
+    OtelLogsExploreRecord:
+      type: object
+      properties:
+        fields:
+          type: object
+          description: Log fields, log and resource attributes, and any aliases produced by the query. Keys use public field names and retain their types.
+          additionalProperties: { $ref: "#/components/schemas/OtelValue" }
+      required: [fields]
 
     OtelQueryParseResponse:
       type: object
