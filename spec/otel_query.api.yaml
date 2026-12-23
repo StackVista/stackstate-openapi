@@ -4,6 +4,45 @@ info:
   title: Telemetry Query API
   version: "1.0.0"
 paths:
+  /logs/parse:
+    post:
+      x-stability: internal
+      tags:
+        - otelQuery
+      summary: Parse a draft log query
+      description: Checks log query syntax and validates it for the logs signal, including field references. Dynamic log and resource attribute keys are accepted without checking stored data. This operation does not execute the query.
+      operationId: parseLogs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtelQueryDefinition" }
+      responses:
+        "200":
+          description: The query passed parsing and validation for the logs signal.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryParseResponse" }
+              example: { resultType: OtelQueryRecords }
+        "400":
+          description: Invalid request, for example an unsupported query language version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidRequest" }
+        "422":
+          description: The query failed parsing or validation. Returns the first diagnostic.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidQuery" }
+              examples:
+                unknownField:
+                  value:
+                    _type: OtelQueryInvalidQuery
+                    diagnostic:
+                      category: validation
+                      code: FIELD
+                      message: "Unknown field: log.affinity"
+                      location: { start: 0, end: 12 }
   /logs/query:
     post:
       x-stability: internal
@@ -137,6 +176,17 @@ components:
           default: "1"
           example: "1"
       required: [query]
+
+    OtelQueryParseResponse:
+      type: object
+      properties:
+        resultType: { $ref: "#/components/schemas/OtelQueryResultType" }
+      required: [resultType]
+
+    OtelQueryResultType:
+      type: string
+      description: The expected result _type on successful execution. User-defined log queries currently return OtelQueryRecords.
+      enum: [OtelQueryRecords, OtelQueryTable, OtelQuerySeriesFrame]
 
     OtelQueryResponseMetadata:
       type: object
