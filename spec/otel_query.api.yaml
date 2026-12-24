@@ -56,6 +56,7 @@ paths:
         Missing sort values sort last.
         Without an explicit query sort, the base order is newest first.
         The first request establishes an ingestion cutoff for the scroll. Start without a token to refresh.
+        Pass the returned `ingestedBefore` to the histogram to use the same cutoff.
       operationId: exploreLogs
       requestBody:
         required: true
@@ -81,6 +82,7 @@ paths:
                       log.attributes.retry: { _type: OtelInt64Value, value: "2" }
                       resource.attributes.service.name: { _type: OtelTextValue, value: checkout }
                 diagnostics: []
+                ingestedBefore: "1795428300123456789"
         "400":
           description: Invalid request, unavailable continuation, or request budget exceeded.
           content:
@@ -179,6 +181,50 @@ paths:
         "500":
           $ref: "#/components/responses/otelQueryError"
 
+  /logs/explore/histogram:
+    post:
+      x-stability: internal
+      tags:
+        - otelQuery
+      summary: Count matching logs by time and severity
+      description: >-
+        Counts authorized logs over the requested time range. An explicit query limit is
+        applied once before bucketing, using the same query order and tie-breakers as the results table.
+        When supplied, the results table's ingestion cutoff excludes logs ingested at or after that instant.
+        The `related_span(...)` predicate uses the caller's trace scope independently of their log scope.
+      operationId: exploreLogsHistogram
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtelLogsHistogramRequest" }
+      responses:
+        "200":
+          description: Consecutive buckets covering the requested range in ascending time order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelLogsHistogramResponse" }
+              example:
+                buckets:
+                  - startTime: 1795428000000
+                    endTime: 1795428060000
+                    count: 12
+                    logSeverityBuckets: [{ severity: info, count: 9 }, { severity: warn, count: 3 }]
+                  - startTime: 1795428060000
+                    endTime: 1795428120000
+                    count: 0
+                    logSeverityBuckets: []
+                diagnostics: []
+        "400":
+          $ref: "#/components/responses/otelQueryBadRequest"
+        "422":
+          description: The query could not be evaluated. Returns the first diagnostic.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtelQueryInvalidQuery" }
+        "500":
+          $ref: "#/components/responses/otelQueryError"
+
 components:
   requestBodies:
     otelQuery:
@@ -215,6 +261,59 @@ components:
           schema: { $ref: "#/components/schemas/OtelQueryError" }
 
   schemas:
+    OtelLogsHistogramRequest:
+      type: object
+      required: [query, timeRange]
+      properties:
+        query: { type: string }
+        languageVersion: { type: string }
+        timeRange: { $ref: "#/components/schemas/OtelQueryInterval" }
+        targetBucketCount:
+          description: Target number of time buckets. The server chooses a whole-millisecond width.
+          type: integer
+          minimum: 1
+          maximum: 120
+          default: 60
+        ingestedBefore:
+          description: Exclusive ingestion cutoff from the results table, as a decimal string of nanoseconds since the Unix epoch.
+          type: string
+          pattern: '^[0-9]{1,19}$'
+
+    OtelLogsHistogramResponse:
+      type: object
+      required: [buckets, diagnostics]
+      properties:
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/OtelLogsHistogramBucket" }
+        diagnostics:
+          description: Diagnostics reported while evaluating the query.
+          type: array
+          items: { $ref: "#/components/schemas/OtelQueryDiagnostic" }
+
+    OtelLogsHistogramBucket:
+      type: object
+      required: [startTime, endTime, count, logSeverityBuckets]
+      properties:
+        startTime: { $ref: "common.api.yaml#/components/schemas/Instant" }
+        endTime: { $ref: "common.api.yaml#/components/schemas/Instant" }
+        count: { type: integer, format: int64, minimum: 0 }
+        logSeverityBuckets:
+          description: Counts for severities present in this half-open time bucket.
+          type: array
+          items: { $ref: "#/components/schemas/OtelLogsHistogramSeverityBucket" }
+
+    OtelLogsHistogramSeverityBucket:
+      type: object
+      required: [severity, count]
+      properties:
+        severity: { $ref: "#/components/schemas/OtelLogsHistogramSeverity" }
+        count: { type: integer, format: int64, minimum: 1 }
+
+    OtelLogsHistogramSeverity:
+      type: string
+      enum: [trace, debug, info, warn, error, fatal, unspecified]
+
     OtelQueryDefinition:
       type: object
       properties:
@@ -276,7 +375,11 @@ components:
         diagnostics:
           type: array
           items: { $ref: "#/components/schemas/OtelQueryDiagnostic" }
-      required: [records, diagnostics]
+        ingestedBefore:
+          description: Exclusive ingestion cutoff shared by all pages of this run, as a decimal string of nanoseconds since the Unix epoch.
+          type: string
+          pattern: '^[0-9]{1,19}$'
+      required: [records, diagnostics, ingestedBefore]
 
     OtelLogsExploreRecord:
       type: object
